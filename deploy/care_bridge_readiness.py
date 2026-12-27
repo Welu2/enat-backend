@@ -27,6 +27,7 @@ ADDITIVE_MIGRATIONS = (
     "014_user_name.sql",
     "015_grant_calendar_permissions.sql",
     "016_guidance.sql",
+    "017_automatic_guidance.sql",
 )
 _probe_running = Lock()
 

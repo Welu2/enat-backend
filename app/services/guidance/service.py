@@ -1,4 +1,4 @@
-"""Fail-closed worker orchestration. Generated text is only a private review draft."""
+"""Grounded routine guidance with doctor escalation for uncertain cases."""
 
 import asyncio
 from time import monotonic
@@ -51,7 +51,9 @@ async def process(request_id, attempt, gateway=None):
                 }
             ):
                 reason = "index_mismatch"
-            elif row["consent_revoked_at"] is not None:
+            elif (
+                row["consent_revoked_at"] is not None and ctrl["mode"] == "human_review"
+            ):
                 reason = "review_unavailable"
             else:
                 # Keep existing confirmed danger-sign triage authoritative.
@@ -104,12 +106,20 @@ async def process(request_id, attempt, gateway=None):
                             except ValidationError as exc:
                                 # Missing citations and malformed generated answers are safety failures.
                                 raise UnsafeDraft("Invalid generated draft") from exc
-                            reason = (
-                                "shadow_complete"
-                                if ctrl["mode"] == "shadow"
-                                else "awaiting_review"
-                            )
-                            if not row["review_connection_id"]:
+                            if ctrl["mode"] == "automatic":
+                                reason = (
+                                    "doctor_required"
+                                    if draft.needs_review
+                                    else "grounded_guidance"
+                                )
+                            elif ctrl["mode"] == "shadow":
+                                reason = "shadow_complete"
+                            else:
+                                reason = "awaiting_review"
+                            if (
+                                ctrl["mode"] == "human_review"
+                                and not row["review_connection_id"]
+                            ):
                                 draft, reason = None, "review_unavailable"
     except UnsafeDraft:
         with transaction() as conn:

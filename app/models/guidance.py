@@ -56,6 +56,8 @@ class GuidanceResponse(StrictModel):
     citations: list[Citation]
     fallback_code: str
     message: str | None
+    next_action: Literal["none", "contact_doctor", "seek_urgent_care", "retry"] = "none"
+    answer_origin: Literal["rag", "clinician"] | None = None
     review_status: str
     retryable: bool
     created_at: datetime
@@ -95,7 +97,8 @@ class Claim(StrictModel):
 class Draft(StrictModel):
     claims: list[Claim] = Field(min_length=1, max_length=8)
     language: Literal["am", "en"]
-    needs_review: Literal[True] = True
+    # Older gateways remain conservative until they explicitly opt into release.
+    needs_review: StrictBool = True
 
 
 class Evidence(StrictModel):

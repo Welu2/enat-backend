@@ -79,7 +79,7 @@ def main():
         # the bridge out of rotation. No production ledger is ever modified.
         with psycopg.connect(dsn) as conn:
             conn.execute(
-                "UPDATE enat_ops.migrations SET status=%s WHERE name='016_guidance.sql'",
+                "UPDATE enat_ops.migrations SET status=%s WHERE name='017_automatic_guidance.sql'",
                 (ledger_status,),
             )
         start = monotonic()
@@ -106,7 +106,7 @@ def main():
         )
         if result.returncode:
             raise SystemExit(
-                f"Rollback probe failed for {image} with schema 016 {ledger_status}: "
+                f"Rollback probe failed for {image} with schema 017 {ledger_status}: "
                 + result.stderr[-2000:]
             )
         identifier = subprocess.check_output(

@@ -17,4 +17,5 @@ def validate_draft(draft: Draft, evidence: list[Evidence], language: str) -> Non
     ):
         raise UnsafeDraft("Invalid answer")
     # Citation membership is necessary, not sufficient evidence of entailment.
-    # Only the assigned clinician can release a response in this implementation.
+    # Automatic mode additionally requires an explicit needs_review=false routing
+    # signal. Neither that signal nor this check guarantees clinical correctness.

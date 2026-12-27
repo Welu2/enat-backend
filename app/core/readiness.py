@@ -4,8 +4,8 @@ from threading import Lock
 
 from app.db.data import get_pool
 
-SCHEMA_VERSION = "016_guidance.sql"
-SCHEMA_COUNT = 16
+SCHEMA_VERSION = "017_automatic_guidance.sql"
+SCHEMA_COUNT = 17
 _probe_running = Lock()
 
 

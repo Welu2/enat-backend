@@ -2391,6 +2391,21 @@
             ],
             "title": "Answer"
           },
+          "answer_origin": {
+            "anyOf": [
+              {
+                "enum": [
+                  "rag",
+                  "clinician"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer Origin"
+          },
           "attempt": {
             "title": "Attempt",
             "type": "integer"
@@ -2421,6 +2436,17 @@
               }
             ],
             "title": "Message"
+          },
+          "next_action": {
+            "default": "none",
+            "enum": [
+              "none",
+              "contact_doctor",
+              "seek_urgent_care",
+              "retry"
+            ],
+            "title": "Next Action",
+            "type": "string"
           },
           "request_id": {
             "format": "uuid",

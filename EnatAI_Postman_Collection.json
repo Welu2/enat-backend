@@ -2863,7 +2863,7 @@
       ]
     },
     {
-      "name": "Reviewed care guidance",
+      "name": "Care guidance and doctor escalation",
       "item": [
         {
           "name": "Submit confirmed guidance question",
@@ -2899,10 +2899,10 @@
                 "questions"
               ]
             },
-            "description": "Guidance defaults off. Use the current returned version. Clinical reviewer capability and explicit per-question consent are required for review. See docs/guidance-rag.md.",
+            "description": "Guidance API defaults on; live answers require an activated reviewed release. Automatic mode answers routine cases and returns next_action=contact_doctor for uncertain cases. Use the current returned version. Sharing with a reviewer requires a clinician connection and explicit per-question consent. See docs/guidance-rag.md.",
             "body": {
               "mode": "raw",
-              "raw": "{\"text\": \"ራስ ምታት\", \"language\": \"am\", \"confirmed\": true, \"review_consent\": true, \"review_connection_id\": \"{{connection_id}}\"}"
+              "raw": "{\"text\": \"ራስ ምታት\", \"language\": \"am\", \"confirmed\": true}"
             }
           }
         },
@@ -2932,7 +2932,7 @@
                 "{{guidance_id}}"
               ]
             },
-            "description": "Guidance defaults off. Use the current returned version. Clinical reviewer capability and explicit per-question consent are required for review. See docs/guidance-rag.md."
+            "description": "Guidance API defaults on; live answers require an activated reviewed release. Automatic mode answers routine cases and returns next_action=contact_doctor for uncertain cases. Use the current returned version. Sharing with a reviewer requires a clinician connection and explicit per-question consent. See docs/guidance-rag.md."
           }
         },
         {
@@ -2967,7 +2967,7 @@
                 "retry"
               ]
             },
-            "description": "Guidance defaults off. Use the current returned version. Clinical reviewer capability and explicit per-question consent are required for review. See docs/guidance-rag.md.",
+            "description": "Guidance API defaults on; live answers require an activated reviewed release. Automatic mode answers routine cases and returns next_action=contact_doctor for uncertain cases. Use the current returned version. Sharing with a reviewer requires a clinician connection and explicit per-question consent. See docs/guidance-rag.md.",
             "body": {
               "mode": "raw",
               "raw": "{\"expected_version\": 1}"
@@ -3006,7 +3006,7 @@
                 "revoke-review"
               ]
             },
-            "description": "Guidance defaults off. Use the current returned version. Clinical reviewer capability and explicit per-question consent are required for review. See docs/guidance-rag.md.",
+            "description": "Guidance API defaults on; live answers require an activated reviewed release. Automatic mode answers routine cases and returns next_action=contact_doctor for uncertain cases. Use the current returned version. Sharing with a reviewer requires a clinician connection and explicit per-question consent. See docs/guidance-rag.md.",
             "body": {
               "mode": "raw",
               "raw": "{\"expected_version\": 1}"
@@ -3045,7 +3045,7 @@
                 "feedback"
               ]
             },
-            "description": "Guidance defaults off. Use the current returned version. Clinical reviewer capability and explicit per-question consent are required for review. See docs/guidance-rag.md.",
+            "description": "Guidance API defaults on; live answers require an activated reviewed release. Automatic mode answers routine cases and returns next_action=contact_doctor for uncertain cases. Use the current returned version. Sharing with a reviewer requires a clinician connection and explicit per-question consent. See docs/guidance-rag.md.",
             "body": {
               "mode": "raw",
               "raw": "{\"helpful\": true}"
@@ -3077,7 +3077,7 @@
                 "guidance"
               ]
             },
-            "description": "Guidance defaults off. Use the current returned version. Clinical reviewer capability and explicit per-question consent are required for review. See docs/guidance-rag.md."
+            "description": "Guidance API defaults on; live answers require an activated reviewed release. Automatic mode answers routine cases and returns next_action=contact_doctor for uncertain cases. Use the current returned version. Sharing with a reviewer requires a clinician connection and explicit per-question consent. See docs/guidance-rag.md."
           }
         },
         {
@@ -3106,7 +3106,7 @@
                 "{{guidance_id}}"
               ]
             },
-            "description": "Guidance defaults off. Use the current returned version. Clinical reviewer capability and explicit per-question consent are required for review. See docs/guidance-rag.md."
+            "description": "Guidance API defaults on; live answers require an activated reviewed release. Automatic mode answers routine cases and returns next_action=contact_doctor for uncertain cases. Use the current returned version. Sharing with a reviewer requires a clinician connection and explicit per-question consent. See docs/guidance-rag.md."
           }
         },
         {
@@ -3141,7 +3141,7 @@
                 "claim"
               ]
             },
-            "description": "Guidance defaults off. Use the current returned version. Clinical reviewer capability and explicit per-question consent are required for review. See docs/guidance-rag.md.",
+            "description": "Guidance API defaults on; live answers require an activated reviewed release. Automatic mode answers routine cases and returns next_action=contact_doctor for uncertain cases. Use the current returned version. Sharing with a reviewer requires a clinician connection and explicit per-question consent. See docs/guidance-rag.md.",
             "body": {
               "mode": "raw",
               "raw": "{\"expected_version\": 1}"
@@ -3180,7 +3180,7 @@
                 "resolve"
               ]
             },
-            "description": "Guidance defaults off. Use the current returned version. Clinical reviewer capability and explicit per-question consent are required for review. See docs/guidance-rag.md.",
+            "description": "Guidance API defaults on; live answers require an activated reviewed release. Automatic mode answers routine cases and returns next_action=contact_doctor for uncertain cases. Use the current returned version. Sharing with a reviewer requires a clinician connection and explicit per-question consent. See docs/guidance-rag.md.",
             "body": {
               "mode": "raw",
               "raw": "{\"expected_version\": 2, \"outcome\": \"decline\", \"clinical_review_confirmed\": true}"

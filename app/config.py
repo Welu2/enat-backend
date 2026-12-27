@@ -89,7 +89,7 @@ class Settings(BaseSettings):
     provider_daily_user_calls: int = Field(default=100, ge=1, le=1000)
     provider_daily_global_calls: int = Field(default=10000, ge=1)
     provider_concurrency: int = Field(default=20, ge=1, le=100)
-    enable_guidance: bool = False
+    enable_guidance: bool = True
     guidance_provider_url: str = ""
     guidance_provider_key: str = ""
     guidance_embedding_model: str = ""

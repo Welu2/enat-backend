@@ -441,7 +441,9 @@ def main():
     p = sub.add_parser("activate")
     p.add_argument("release", type=UUID)
     p.add_argument("file")
-    p.add_argument("--mode", choices=["shadow", "human_review"], default="shadow")
+    p.add_argument(
+        "--mode", choices=["shadow", "human_review", "automatic"], default="shadow"
+    )
     p = sub.add_parser("revoke")
     p.add_argument("document", type=UUID)
     sub.add_parser("pause")

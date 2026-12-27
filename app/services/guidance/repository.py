@@ -161,7 +161,9 @@ def submit(question, key):
                 question.check_in_id,
                 question.review_connection_id,
                 datetime.now(timezone.utc) if question.review_consent else None,
-                "pending" if question.review_consent else "not_requested",
+                "pending"
+                if question.review_consent and control()["mode"] == "human_review"
+                else "not_requested",
             ),
         ).fetchone()
         enqueue(conn, row)
@@ -185,7 +187,9 @@ def response(row):
         row["citations"],
     )
     if status == "answered" and (
-        ctrl["mode"] != "human_review"
+        not get_settings().enable_guidance
+        or ctrl["mode"] not in ("human_review", "automatic")
+        or (reason == "grounded_guidance" and ctrl["mode"] != "automatic")
         or not ctrl["policy_approved"]
         or len(evidence([c["chunk_id"] for c in citations]))
         != len({c["chunk_id"] for c in citations})
@@ -201,6 +205,11 @@ def response(row):
         else None
     )
     stale = (datetime.now(timezone.utc) - row["attempted_at"]).total_seconds() > 120
+    action = "none"
+    if status in ("fallback", "failed"):
+        action = "seek_urgent_care" if reason == "urgent_concern" else "contact_doctor"
+        if reason in ("timeout", "capacity_exceeded", "provider_failure"):
+            action = "retry"
     return GuidanceResponse(
         request_id=row["id"],
         status=status,
@@ -210,6 +219,10 @@ def response(row):
         citations=citations if status == "answered" else [],
         fallback_code=reason,
         message=message if status != "answered" else None,
+        next_action=action,
+        answer_origin=("rag" if reason == "grounded_guidance" else "clinician")
+        if status == "answered"
+        else None,
         review_status=row["review_status"],
         retryable=row["attempt"] < 5
         and row["review_status"] not in ("resolved", "in_review", "cancelled")
@@ -269,10 +282,15 @@ def finish(request_id, attempt, snapshot, reason, draft=None, sources=None):
         ).fetchone()["value"]
         if ctrl["epoch"] != snapshot["epoch"] or ctrl["mode"] == "off":
             reason, draft = "paused", None
-        if draft and (row["consent_revoked_at"] or row["review_status"] == "cancelled"):
+        if (
+            draft
+            and ctrl["mode"] == "human_review"
+            and (row["consent_revoked_at"] or row["review_status"] == "cancelled")
+        ):
             reason, draft = "review_unavailable", None
         if (
             draft
+            and ctrl["mode"] == "human_review"
             and not conn.execute(
                 "SELECT enat_guidance_connection(%s) AS ok",
                 (row["review_connection_id"],),
@@ -302,11 +320,21 @@ def finish(request_id, attempt, snapshot, reason, draft=None, sources=None):
                     ),
                 ),
             )
+        if reason == "grounded_guidance" and draft:
+            published = conn.execute(
+                "SELECT enat_guidance_publish(%s,%s,%s) AS ok",
+                (request_id, attempt, snapshot["epoch"]),
+            ).fetchone()["ok"]
+            if published:
+                return
+            reason = "evidence_unavailable"
         conn.execute(
             """UPDATE guidance_requests SET status='fallback',reason=%s,version=version+1,
                         completed_at=now() WHERE id=%s""",
             (reason, request_id),
         )
+        if ctrl["mode"] == "automatic":
+            conn.execute("SELECT enat_guidance_escalate(%s)", (request_id,))
         audit(conn, row, "generation_" + reason)
         conn.execute("SELECT enat_guidance_notify(%s)", (request_id,))
 
