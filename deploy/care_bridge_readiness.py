@@ -20,7 +20,14 @@ BASE_MIGRATIONS = (
     "009_operations.sql",
     "010_privacy_workflows.sql",
 )
-ADDITIVE_MIGRATIONS = ("011_care_portal.sql", "012_offline_checkins.sql")
+ADDITIVE_MIGRATIONS = (
+    "011_care_portal.sql",
+    "012_offline_checkins.sql",
+    "013_user_calendar_items.sql",
+    "014_user_name.sql",
+    "015_grant_calendar_permissions.sql",
+    "016_guidance.sql",
+)
 _probe_running = Lock()
 
 
@@ -35,7 +42,8 @@ def database_ready():
             ).fetchall()
             names = tuple(row["name"] for row in rows)
             if names not in tuple(
-                BASE_MIGRATIONS + ADDITIVE_MIGRATIONS[:n] for n in range(3)
+                BASE_MIGRATIONS + ADDITIVE_MIGRATIONS[:n]
+                for n in range(len(ADDITIVE_MIGRATIONS) + 1)
             ):
                 return False
             if any(row["status"] != "applied" for row in rows[:10]):

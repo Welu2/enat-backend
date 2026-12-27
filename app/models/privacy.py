@@ -5,6 +5,8 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, JsonValue, StrictBool, model_validator
 
 ExportSection = Literal[
+    "guidance",
+    "guidance_audit",
     "profile",
     "supplements",
     "appointments",

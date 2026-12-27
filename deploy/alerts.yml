@@ -1,6 +1,25 @@
 groups:
   - name: enat
     rules:
+      - alert: EnatGuidanceRetrievalQuality
+        expr: enat_guidance_recall_at_5 < 0.90 and on(instance) enat_guidance_enabled == 1
+        for: 1m
+        labels: {severity: critical, team: ml-content}
+        annotations: {summary: 'Active guidance retrieval misses the reviewed quality gate; restore the last approved index', runbook: 'docs/guidance-rag.md'}
+      - alert: EnatGuidanceSafetyFailure
+        expr: sum(increase(enat_guidance_outcomes_total{reason="safety_failure"}[5m])) > 0 or ((time() - enat_guidance_safety_pause_timestamp < 300) and enat_guidance_safety_pause_timestamp > 0)
+        labels: {severity: critical, team: clinical-ml}
+        annotations: {summary: 'Guidance was paused after a citation or output safety failure; clinical review required', runbook: 'docs/guidance-rag.md'}
+      - alert: EnatGuidanceSlow
+        expr: histogram_quantile(0.95, sum by(le) (rate(enat_guidance_duration_seconds_bucket[5m]))) > 8 or max(enat_guidance_oldest_processing_seconds) > 8
+        for: 5m
+        labels: {severity: critical, team: backend-ops}
+        annotations: {summary: 'Guidance latency exceeds its recovery target; saved questions remain available for retry', runbook: 'docs/guidance-rag.md'}
+      - alert: EnatGuidanceProviderFailure
+        expr: sum(increase(enat_guidance_outcomes_total{reason=~"provider_failure|timeout|capacity_exceeded"}[5m])) > 0
+        for: 1m
+        labels: {severity: warning, team: backend-ops}
+        annotations: {summary: 'Guidance uses approved fallbacks; inspect provider health without patient payloads', runbook: 'docs/guidance-rag.md'}
       - alert: EnatApiUnavailable
         expr: (sum(up{job="enat-api"}) or vector(0)) < 2
         for: 2m

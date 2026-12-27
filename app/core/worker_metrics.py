@@ -20,6 +20,16 @@ PRIVACY_AGE = Gauge(
     "enat_privacy_oldest_request_seconds", "Age of oldest pending privacy request"
 )
 SCHEDULER_LAG = Gauge("enat_scheduler_lag_seconds", "Scheduler cursor delay")
+GUIDANCE = {
+    name: Gauge("enat_guidance_" + name, description)
+    for name, description in {
+        "enabled": "Shared guidance mode is enabled",
+        "recall_at_5": "Active release reviewed retrieval recall at five",
+        "review_pending": "Guidance cases awaiting clinical review",
+        "oldest_processing_seconds": "Age of oldest unfinished guidance attempt",
+        "safety_pause_timestamp": "Most recent global safety pause",
+    }.items()
+}
 
 
 def update():
@@ -31,6 +41,14 @@ def update():
     PRIVACY_PENDING.set(stats["privacy_queue"]["pending"])
     PRIVACY_AGE.set(float(stats["privacy_queue"]["oldest_seconds"]))
     HEARTBEAT.set(time())
+    from app.db.data import transaction
+
+    with transaction() as conn:
+        guidance = conn.execute("SELECT enat_guidance_stats() AS value").fetchone()[
+            "value"
+        ]
+    for name, metric in GUIDANCE.items():
+        metric.set(float(guidance[name]))
 
 
 def start(token):

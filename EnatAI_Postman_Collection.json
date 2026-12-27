@@ -115,6 +115,11 @@
       "key": "client_submission_id",
       "value": "",
       "type": "string"
+    },
+    {
+      "key": "guidance_id",
+      "value": "",
+      "type": "string"
     }
   ],
   "item": [
@@ -2852,6 +2857,333 @@
             "body": {
               "mode": "raw",
               "raw": "{\"schema_version\": 1, \"client_submission_id\": \"{{client_submission_id}}\", \"recorded_at\": \"2026-10-22T08:30:00+03:00\", \"client_confirmed_at\": \"2026-10-22T08:32:00+03:00\", \"confirmed\": true, \"symptoms\": [{\"raw_text\": \"Synthetic symptom report\", \"category\": \"high_fever\", \"severity\": \"unspecified\"}], \"food_log\": [], \"supplement_check\": [], \"closing_mentions\": []}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reviewed care guidance",
+      "item": [
+        {
+          "name": "Submit confirmed guidance question",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotency_key}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/guidance/questions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "guidance",
+                "questions"
+              ]
+            },
+            "description": "Guidance defaults off. Use the current returned version. Clinical reviewer capability and explicit per-question consent are required for review. See docs/guidance-rag.md.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"text\": \"ራስ ምታት\", \"language\": \"am\", \"confirmed\": true, \"review_consent\": true, \"review_connection_id\": \"{{connection_id}}\"}"
+            }
+          }
+        },
+        {
+          "name": "Read owned guidance",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/guidance/questions/{{guidance_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "guidance",
+                "questions",
+                "{{guidance_id}}"
+              ]
+            },
+            "description": "Guidance defaults off. Use the current returned version. Clinical reviewer capability and explicit per-question consent are required for review. See docs/guidance-rag.md."
+          }
+        },
+        {
+          "name": "Retry guidance",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/guidance/questions/{{guidance_id}}/retry",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "guidance",
+                "questions",
+                "{{guidance_id}}",
+                "retry"
+              ]
+            },
+            "description": "Guidance defaults off. Use the current returned version. Clinical reviewer capability and explicit per-question consent are required for review. See docs/guidance-rag.md.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"expected_version\": 1}"
+            }
+          }
+        },
+        {
+          "name": "Revoke guidance review consent",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/guidance/questions/{{guidance_id}}/revoke-review",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "guidance",
+                "questions",
+                "{{guidance_id}}",
+                "revoke-review"
+              ]
+            },
+            "description": "Guidance defaults off. Use the current returned version. Clinical reviewer capability and explicit per-question consent are required for review. See docs/guidance-rag.md.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"expected_version\": 1}"
+            }
+          }
+        },
+        {
+          "name": "Guidance feedback",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/guidance/questions/{{guidance_id}}/feedback",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "guidance",
+                "questions",
+                "{{guidance_id}}",
+                "feedback"
+              ]
+            },
+            "description": "Guidance defaults off. Use the current returned version. Clinical reviewer capability and explicit per-question consent are required for review. See docs/guidance-rag.md.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"helpful\": true}"
+            }
+          }
+        },
+        {
+          "name": "Clinician guidance queue",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/portal/guidance",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "portal",
+                "guidance"
+              ]
+            },
+            "description": "Guidance defaults off. Use the current returned version. Clinical reviewer capability and explicit per-question consent are required for review. See docs/guidance-rag.md."
+          }
+        },
+        {
+          "name": "Read consented review",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/portal/guidance/{{guidance_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "portal",
+                "guidance",
+                "{{guidance_id}}"
+              ]
+            },
+            "description": "Guidance defaults off. Use the current returned version. Clinical reviewer capability and explicit per-question consent are required for review. See docs/guidance-rag.md."
+          }
+        },
+        {
+          "name": "Claim guidance review",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/portal/guidance/{{guidance_id}}/claim",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "portal",
+                "guidance",
+                "{{guidance_id}}",
+                "claim"
+              ]
+            },
+            "description": "Guidance defaults off. Use the current returned version. Clinical reviewer capability and explicit per-question consent are required for review. See docs/guidance-rag.md.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"expected_version\": 1}"
+            }
+          }
+        },
+        {
+          "name": "Decline guidance draft",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/portal/guidance/{{guidance_id}}/resolve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "portal",
+                "guidance",
+                "{{guidance_id}}",
+                "resolve"
+              ]
+            },
+            "description": "Guidance defaults off. Use the current returned version. Clinical reviewer capability and explicit per-question consent are required for review. See docs/guidance-rag.md.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"expected_version\": 2, \"outcome\": \"decline\", \"clinical_review_confirmed\": true}"
             }
           }
         }

@@ -67,7 +67,7 @@ def main():
                 psql
                 + [
                     "-c",
-                    "CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS; CREATE SCHEMA storage; CREATE TABLE storage.buckets(id text primary key,public boolean); CREATE TABLE storage.objects(id int,bucket_id text); ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY; GRANT USAGE ON SCHEMA storage TO anon; GRANT SELECT ON storage.objects TO anon; CREATE POLICY legacy_public_read ON storage.objects FOR SELECT TO anon USING(true); INSERT INTO storage.buckets VALUES('summary-qr-codes',true),('audio-prompts',true); INSERT INTO storage.objects VALUES(1,'summary-qr-codes'),(2,'audio-prompts');",
+                    "CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS; CREATE SCHEMA auth; CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT NULLIF(current_setting('request.jwt.claim.sub',true),'')::uuid $$; CREATE SCHEMA storage; CREATE TABLE storage.buckets(id text primary key,public boolean); CREATE TABLE storage.objects(id int,bucket_id text); ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY; GRANT USAGE ON SCHEMA storage TO anon; GRANT SELECT ON storage.objects TO anon; CREATE POLICY legacy_public_read ON storage.objects FOR SELECT TO anon USING(true); INSERT INTO storage.buckets VALUES('summary-qr-codes',true),('audio-prompts',true); INSERT INTO storage.objects VALUES(1,'summary-qr-codes'),(2,'audio-prompts');",
                 ],
                 check=True,
                 capture_output=True,
@@ -104,8 +104,13 @@ def main():
                 ENAT_TEST_APP_DSN=f"host={directory} port=55483 dbname=postgres user=enat_app",
                 ENAT_TEST_WORKER_DSN=f"host={directory} port=55483 dbname=postgres user=enat_worker",
             )
+            test_args = [sys.executable, "-m", "pytest", "tests/integration", "-q"]
+            if "--continue-on-failure" not in sys.argv:
+                test_args.append("-x")
+            if os.environ.get("ENAT_TEST_FILTER"):
+                test_args.extend(["-k", os.environ["ENAT_TEST_FILTER"]])
             result = subprocess.run(
-                [sys.executable, "-m", "pytest", "tests/integration", "-q", "-x"],
+                test_args,
                 env=env,
             ).returncode
             if result == 0 and "--demo" in sys.argv:

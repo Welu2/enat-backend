@@ -89,9 +89,20 @@ class Settings(BaseSettings):
     provider_daily_user_calls: int = Field(default=100, ge=1, le=1000)
     provider_daily_global_calls: int = Field(default=10000, ge=1)
     provider_concurrency: int = Field(default=20, ge=1, le=100)
+    enable_guidance: bool = False
+    guidance_provider_url: str = ""
+    guidance_provider_key: str = ""
+    guidance_embedding_model: str = ""
+    guidance_generation_model: str = ""
+    guidance_dimensions: int = Field(default=768, ge=1, le=4096)
+    guidance_timeout_seconds: float = Field(default=7, gt=0, le=8)
+    guidance_min_similarity: float = Field(default=0.5, ge=-1, le=1)
+    guidance_semantic_backend: Literal["exact", "pgvector"] = "exact"
 
     @model_validator(mode="after")
     def validate_deployment(self) -> Self:
+        if self.guidance_provider_url and not _secure_url(self.guidance_provider_url):
+            raise ValueError("Guidance provider must use an approved HTTPS endpoint")
         if self.enable_privacy_tools and (
             not self.privacy_policy_version.strip()
             or not _secure_url(self.privacy_support_url)
@@ -131,7 +142,10 @@ class Settings(BaseSettings):
                     "Legacy HS256 deadline must be timezone-aware and within 30 days"
                 )
         if self.environment in {"staging", "production"}:
-            if not (self.database_url or (self.supabase_url and self.supabase_service_role_key)):
+            if not (
+                self.database_url
+                or (self.supabase_url and self.supabase_service_role_key)
+            ):
                 raise ValueError(
                     "Either database_url or (supabase_url and supabase_service_role_key) are required"
                 )

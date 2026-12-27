@@ -1716,6 +1716,83 @@ for variable in (
 ):
     collection["variable"].append({"key": variable, "value": "", "type": "string"})
 
+guidance_examples = []
+for title, method, path, body in (
+    (
+        "Submit confirmed guidance question",
+        "POST",
+        "guidance/questions",
+        {
+            "text": "ራስ ምታት",
+            "language": "am",
+            "confirmed": True,
+            "review_consent": True,
+            "review_connection_id": "{{connection_id}}",
+        },
+    ),
+    ("Read owned guidance", "GET", "guidance/questions/{{guidance_id}}", None),
+    (
+        "Retry guidance",
+        "POST",
+        "guidance/questions/{{guidance_id}}/retry",
+        {"expected_version": 1},
+    ),
+    (
+        "Revoke guidance review consent",
+        "POST",
+        "guidance/questions/{{guidance_id}}/revoke-review",
+        {"expected_version": 1},
+    ),
+    (
+        "Guidance feedback",
+        "POST",
+        "guidance/questions/{{guidance_id}}/feedback",
+        {"helpful": True},
+    ),
+    ("Clinician guidance queue", "GET", "portal/guidance", None),
+    ("Read consented review", "GET", "portal/guidance/{{guidance_id}}", None),
+    (
+        "Claim guidance review",
+        "POST",
+        "portal/guidance/{{guidance_id}}/claim",
+        {"expected_version": 1},
+    ),
+    (
+        "Decline guidance draft",
+        "POST",
+        "portal/guidance/{{guidance_id}}/resolve",
+        {
+            "expected_version": 2,
+            "outcome": "decline",
+            "clinical_review_confirmed": True,
+        },
+    ),
+):
+    request = {
+        "method": method,
+        "auth": {
+            "type": "bearer",
+            "bearer": [{"key": "token", "value": "{{token}}", "type": "string"}],
+        },
+        "header": [],
+        "url": {
+            "raw": "{{baseUrl}}/" + path,
+            "host": ["{{baseUrl}}"],
+            "path": path.split("/"),
+        },
+        "description": "Guidance defaults off. Use the current returned version. Clinical reviewer capability and explicit per-question consent are required for review. See docs/guidance-rag.md.",
+    }
+    if body is not None:
+        request["body"] = {"mode": "raw", "raw": json.dumps(body, ensure_ascii=False)}
+        request["header"].append({"key": "Content-Type", "value": "application/json"})
+    if path == "guidance/questions":
+        request["header"].append(
+            {"key": "Idempotency-Key", "value": "{{idempotency_key}}"}
+        )
+    guidance_examples.append({"name": title, "request": request})
+collection["item"].append({"name": "Reviewed care guidance", "item": guidance_examples})
+collection["variable"].append({"key": "guidance_id", "value": "", "type": "string"})
+
 output_path = Path(__file__).resolve().parents[1] / "EnatAI_Postman_Collection.json"
 rendered = json.dumps(collection, ensure_ascii=False, indent=2) + "\n"
 if "--check" in sys.argv:

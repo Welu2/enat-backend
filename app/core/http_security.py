@@ -193,10 +193,8 @@ class SecurityMiddleware:
             await self.app(scope, replay, private_send)
         except ApplicationError as exc:
             logging.getLogger("enat.security").warning(
-                "application_error request_id=%s type=%s detail=%s",
-                request_id,
-                type(exc).__name__,
-                str(exc),
+                "application_error",
+                extra={"request_id": request_id, "error_type": type(exc).__name__},
             )
             if started:
                 raise RuntimeError("Response failed after headers") from None

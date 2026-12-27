@@ -14,7 +14,10 @@ def take_rate(identity: str, category: str, limit: int, seconds: int = 60):
     settings = get_settings()
     if not settings.enable_request_limits:
         return
-    if not settings.database_url:
+    if not (
+        settings.database_url
+        or (settings.process_role == "worker" and settings.worker_database_url)
+    ):
         return
     if len(settings.rate_limit_secret) < 32:
         from app.core.errors import DataUnavailable
@@ -40,7 +43,10 @@ def _admit_provider():
         raise RateLimited("Provider work requires verified identity")
     take_rate(uid, "provider-day", settings.provider_daily_user_calls, 86400)
     take_rate("global", "provider-day", settings.provider_daily_global_calls, 86400)
-    if not settings.enable_request_limits or not settings.database_url:
+    if not settings.enable_request_limits or not (
+        settings.database_url
+        or (settings.process_role == "worker" and settings.worker_database_url)
+    ):
         return None
     with transaction() as conn:
         lease = conn.execute(

@@ -12,6 +12,16 @@ from app.db.data import normalize, transaction
 
 # Explicit columns: new database columns are never silently included in exports.
 SECTIONS = {
+    "guidance": (
+        "guidance_requests",
+        "user_id",
+        "id question language check_in_id review_connection_id consented_at consent_revoked_at status reason version attempt review_status reviewed_at answer citations feedback created_at completed_at",
+    ),
+    "guidance_audit": (
+        "guidance_events",
+        "user_id",
+        "id request_id actor_id action created_at",
+    ),
     "profile": (
         "users",
         "id",

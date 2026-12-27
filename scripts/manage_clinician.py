@@ -14,6 +14,11 @@ def main():
     action.add_argument("--enable", action="store_true")
     action.add_argument("--disable", action="store_true")
     parser.add_argument("--display-name")
+    parser.add_argument(
+        "--guidance-reviewer",
+        action="store_true",
+        help="Enable separately authorized clinical guidance review",
+    )
     args = parser.parse_args()
     if args.enable and (
         not args.display_name or not 1 <= len(args.display_name.strip()) <= 200
@@ -33,8 +38,8 @@ def main():
                 )
             if args.enable:
                 conn.execute(
-                    "INSERT INTO clinician_profiles(user_id,display_name) VALUES(%s,%s) ON CONFLICT(user_id) DO UPDATE SET active=true,display_name=excluded.display_name,updated_at=now()",
-                    (args.user_id, args.display_name.strip()),
+                    "INSERT INTO clinician_profiles(user_id,display_name,guidance_reviewer) VALUES(%s,%s,%s) ON CONFLICT(user_id) DO UPDATE SET active=true,display_name=excluded.display_name,guidance_reviewer=excluded.guidance_reviewer,updated_at=now()",
+                    (args.user_id, args.display_name.strip(), args.guidance_reviewer),
                 )
             else:
                 result = conn.execute(

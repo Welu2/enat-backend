@@ -20,7 +20,13 @@ logger = logging.getLogger("enat.jobs")
 
 
 def handle(job):
-    if job["kind"] == "user.daily":
+    if job["kind"] == "guidance.generate":
+        import asyncio
+
+        from app.services.guidance.service import process
+
+        asyncio.run(process(job["payload"]["request_id"], job["payload"]["attempt"]))
+    elif job["kind"] == "user.daily":
         ReminderService().run_user_day(
             job["user_id"], date.fromisoformat(job["payload"]["occurrence"])
         )
@@ -38,6 +44,7 @@ def handle(job):
             messages = {
                 "checkin.completed": "Your check-in was saved.",
                 "summary.created": "Your clinical summary is ready.",
+                "guidance.reviewed": "Your care guidance review is ready.",
             }
             if event["event_type"] not in messages:
                 raise ValueError("Unsupported outbox event")
